@@ -11,6 +11,13 @@ KMD_SELF_DIR := $(dir $(lastword $(MAKEFILE_LIST)))
 ccflags-y := -DKMD_VERSION=\"$(COMPASS_DRV_BTENVAR_KMD_VERSION)\" \
                    -I$(PWD)/armchina-npu/ -I$(PWD)/armchina-npu/include -I$(PWD)/armchina-npu/zhouyi
 
+# zap_vma_ptes() was renamed zap_special_vma_range() in newer kernels: detect it from the headers.
+ifneq ($(wildcard $(srctree)/include/linux/mm.h),)
+ifneq ($(shell grep -l 'zap_special_vma_range' $(srctree)/include/linux/mm.h 2>/dev/null),)
+ccflags-y += -DAIPU_HAVE_ZAP_SPECIAL_VMA_RANGE
+endif
+endif
+
 COMM_OBJ := armchina-npu/aipu.o \
             armchina-npu/aipu_common.o \
             armchina-npu/aipu_io.o \

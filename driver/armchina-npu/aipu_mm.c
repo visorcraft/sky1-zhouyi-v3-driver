@@ -2073,8 +2073,13 @@ int aipu_mm_mmap_buf(struct aipu_memory_manager *mm, struct vm_area_struct *vma,
 				dev_err(mm->dev,
 					"dma_mmap_attrs populated VMA ops/private_data; refusing unowned mapping\n");
 				if (vma->vm_flags & VM_PFNMAP)
+#ifdef AIPU_HAVE_ZAP_SPECIAL_VMA_RANGE
+					zap_special_vma_range(vma, vma->vm_start,
+							      vma->vm_end - vma->vm_start);
+#else
 					zap_vma_ptes(vma, vma->vm_start,
 						     vma->vm_end - vma->vm_start);
+#endif
 				if (vma->vm_ops && vma->vm_ops->close)
 					vma->vm_ops->close(vma);
 				vma->vm_ops = NULL;
